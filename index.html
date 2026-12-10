@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目作品集｜电能侠电动出行服务区</title>
+<link rel="icon" type="image/png" href="assets/eepx-logo.png">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="MarkerCluster.css">
+<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="project-map.css">
+<script src="leaflet.js" defer></script>
+<script src="leaflet.markercluster.js" defer></script>
+<script src="map-boundaries.js" defer></script>
+<script src="station-directory.js" defer></script>
+<script src="jiuhe-photos.js" defer></script>
+<script src="published-data.js" defer data-entry="app.js photos.js project-map.js"></script>
+</head>
+<body id="top">
+<header class="site-bar">
+  <div class="wrap header">
+    <a class="brand" href="#top"><img src="assets/eepx-logo.png" width="34" height="34" alt=""><span>电能侠 <small>电动出行服务区</small></span></a>
+    <nav aria-label="主导航"><a href="#layout" id="map-nav">项目地图</a><a href="#layout" id="grid-nav">案例索引</a><a href="#models">合作模式</a></nav>
+  </div>
+</header>
+<main>
+  <section id="layout" class="map-experience" aria-labelledby="layout-title">
+    <div class="atlas-bar">
+      <div class="atlas-heading"><h1 id="layout-title">场站布局</h1><p id="coverage-summary"></p></div>
+      <div class="atlas-actions">
+        <div class="selects"><label><span class="sr-only">省级区域</span><select id="province"></select></label><label><span class="sr-only">城市</span><select id="city"></select></label></div>
+        <div class="view-controls" aria-label="浏览方式"><button type="button" id="map-mode" aria-pressed="true">地图</button><button type="button" id="grid-mode" aria-pressed="false">图集</button></div>
+      </div>
+    </div>
+    <div class="atlas-results"><p id="result-count" aria-live="polite"></p><span>收录范围截至 2026.12.02</span></div>
+    <div class="atlas" id="atlas">
+      <aside class="atlas-rail" aria-label="项目列表">
+        <article id="atlas-preview" class="atlas-preview" hidden></article>
+        <div id="atlas-list"></div>
+      </aside>
+      <div class="atlas-stage">
+        <div id="project-map" aria-label="动态项目地图，可拖动与缩放"></div>
+        <div class="coverage-legend"><span></span>已有场站记录</div>
+        <div class="map-controls" aria-label="地图控制"><button id="map-home" type="button" title="返回全国视图">全国</button><button id="zoom-in" type="button" aria-label="放大地图">+</button><button id="zoom-out" type="button" aria-label="缩小地图">−</button></div>
+        <p class="atlas-credit">高德点位与城市示意 · <a href="https://datav.aliyun.com/portal/school/atlas/area_selector" target="_blank" rel="noopener noreferrer">DataV.GeoAtlas</a></p>
+      </div>
+    </div>
+    <section class="wrap atlas-grid" id="cases" aria-label="项目图集" hidden><div id="case-list" class="case-list"></div></section>
+  </section>
+  <section class="wrap content project-editorial" id="project" aria-labelledby="project-name">
+    <header class="editorial-head">
+      <h2 id="project-name" tabindex="-1"></h2>
+      <div class="editorial-meta"><p id="project-location" class="location"></p><p id="project-status" class="project-status"></p></div>
+    </header>
+    <article class="project-card">
+      <div class="photo-column">
+        <div id="project-cover"></div>
+        <div id="project-thumbs" class="thumbs" aria-label="项目照片"></div>
+        <details class="photo-admin">
+          <summary>导入本站实景照片</summary>
+          <p>支持 JPG、PNG、WebP。照片保存在当前浏览器，第一张作为项目封面。</p>
+          <label>选择照片<input type="file" id="photo-files" accept="image/jpeg,image/png,image/webp" multiple></label>
+          <p id="photo-status" role="status"></p>
+          <div id="photo-fields"></div>
+        </details>
+      </div>
+      <div class="project-copy">
+        <div class="project-summary">
+          <p id="project-intro"></p>
+          <div id="project-metrics" class="metrics"></div>
+        </div>
+        <dl class="project-facts">
+          <div><dt>场地取得</dt><dd id="project-land"></dd></div>
+          <div><dt>合作与运营</dt><dd id="project-partners"></dd></div>
+          <div><dt>业态组合</dt><dd id="project-uses" class="uses"></dd></div>
+          <div><dt>服务价值</dt><dd id="project-value"></dd></div>
+        </dl>
+        <div class="project-links"><a id="project-source" class="source" target="_blank" rel="noopener noreferrer">查看公开资料</a><a id="project-location-link" class="source" target="_blank" rel="noopener noreferrer">在高德地图查找</a></div>
+      </div>
+    </article>
+  </section>
+  <section class="wrap content" id="models">
+    <div class="section-heading"><h2>场景与合作模式</h2><p>合作方案示意 · 业主类型、获地路径与分工可按项目调整</p></div>
+    <div class="model-layout">
+      <fieldset class="scenario-picker"><legend class="sr-only">选择场景</legend><div id="scenarios" class="scenario-options"></div></fieldset>
+      <div class="model-card">
+        <div><h3 id="model-title"></h3><p id="model-goal" aria-live="polite"></p><label class="owner">拟合作业主类型<select id="owner"></select></label></div>
+        <dl class="project-facts">
+          <div><dt>场地取得</dt><dd id="model-land"></dd></div>
+          <div><dt>合作方式</dt><dd id="model-mode"></dd></div>
+          <div><dt>合作分工</dt><dd id="model-roles"></dd></div>
+          <div><dt>业态组合</dt><dd id="model-uses" class="uses"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="lightbox" aria-label="查看项目照片"><div class="lightbox-bar"><button type="button" id="photo-back" aria-label="上一张照片">上一张</button><button type="button" id="photo-next" aria-label="下一张照片">下一张</button><form method="dialog"><button>关闭</button></form></div><img id="lightbox-image" alt=""><p id="lightbox-caption"></p></dialog>
+<footer><div class="wrap footer"><span>电能侠充动场站 · 政府交流展示样例</span><a href="#top">返回全国布局</a></div></footer>
+</body>
+</html>

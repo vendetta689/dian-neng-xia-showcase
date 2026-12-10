@@ -1,0 +1,65 @@
+// Set this to the public HTTPS directory served by the NAS, with a trailing slash.
+const publishedDataBase = '';
+const showcaseEntries = document.currentScript.dataset.entry.split(' ');
+
+function isPublishedStation(row, regions) {
+  if (!Array.isArray(row) || row.length < 6 || row.length > 7) return false;
+  const [id, cityCode, name, address, poi, point, report] = row;
+  return typeof id === 'string' && /^[\w-]+$/.test(id) &&
+    Number.isInteger(cityCode) && Object.hasOwn(regions, cityCode) &&
+    [name, address, poi].every(value => typeof value === 'string') &&
+    (point === null || (Array.isArray(point) && point.length === 2 &&
+      point.every(Number.isFinite) && Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90)) &&
+    (report === undefined || (typeof report === 'string' && /^https?:\/\//i.test(report)));
+}
+
+async function loadPublishedData() {
+  if (!publishedDataBase) return 'snapshot';
+  try {
+    const base = new URL(publishedDataBase);
+    if (base.protocol !== 'https:' &&
+        !(base.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(base.hostname))) {
+      throw new Error('The data directory must use HTTPS');
+    }
+    const response = await fetch(new URL('stations.json', base), {
+      credentials: 'omit',
+      signal: AbortSignal.timeout?.(4000),
+    });
+    if (!response.ok) throw new Error('Station catalog HTTP ' + response.status);
+    const {version, regions, stations} = await response.json();
+    if (version !== 1 || !regions || Array.isArray(regions) ||
+        !Object.values(regions).every(region => Array.isArray(region) && region.length === 3 &&
+          typeof region[0] === 'string' && typeof region[1] === 'string' && Number.isInteger(region[2])) ||
+        !Array.isArray(stations) || !stations.length ||
+        !stations.every(row => isPublishedStation(row, regions)) ||
+        new Set(stations.map(row => row[0])).size !== stations.length) {
+      throw new Error('Invalid station catalog');
+    }
+    if (typeof stationRows !== 'undefined') {
+      regionDirectory = regions;
+      stationRows = stations;
+    }
+    for (const photo of jiuhePhotos) photo.url = new URL(photo.url, base).href;
+    return 'nas';
+  } catch (error) {
+    console.warn('Using the bundled showcase data.', error);
+    return 'snapshot';
+  }
+}
+
+function loadShowcaseEntry(path) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = path;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Unable to load ' + path));
+    document.head.append(script);
+  });
+}
+
+async function startShowcase() {
+  document.documentElement.dataset.catalogSource = await loadPublishedData();
+  for (const path of showcaseEntries) await loadShowcaseEntry(path);
+}
+
+startShowcase().catch(error => console.error(error));
