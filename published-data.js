@@ -1,5 +1,5 @@
 // Set this to the public HTTPS directory served by the NAS, with a trailing slash.
-const publishedDataBase = '';
+const publishedDataBase = 'https://media.dnxpower.space:8443/';
 const showcaseEntries = document.currentScript.dataset.entry.split(' ');
 
 function isPublishedStation(row, regions) {
