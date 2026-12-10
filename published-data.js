@@ -3,8 +3,8 @@ const publishedDataBase = '';
 const showcaseEntries = document.currentScript.dataset.entry.split(' ');
 
 function isPublishedStation(row, regions) {
-  if (!Array.isArray(row) || row.length < 6 || row.length > 7) return false;
-  const [id, cityCode, name, address, poi, point, report] = row;
+  if (!Array.isArray(row) || row.length < 4 || row.length > 7) return false;
+  const [id, cityCode, name, address, poi = '', point = null, report] = row;
   return typeof id === 'string' && /^[\w-]+$/.test(id) &&
     Number.isInteger(cityCode) && Object.hasOwn(regions, cityCode) &&
     [name, address, poi].every(value => typeof value === 'string') &&
