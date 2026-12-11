@@ -14,7 +14,7 @@
 <script src="map-boundaries.js" defer></script>
 <script src="station-directory.js" defer></script>
 <script src="jiuhe-photos.js" defer></script>
-<script src="published-data.js" defer data-entry="app.js photos.js project-map.js"></script>
+<script src="published-data.js" defer data-entry="projects.js app.js photos.js project-map.js"></script>
 </head>
 <body id="top">
 <header class="site-bar">
@@ -56,13 +56,6 @@
       <div class="photo-column">
         <div id="project-cover"></div>
         <div id="project-thumbs" class="thumbs" aria-label="项目照片"></div>
-        <details class="photo-admin">
-          <summary>导入本站实景照片</summary>
-          <p>支持 JPG、PNG、WebP。照片保存在当前浏览器，第一张作为项目封面。</p>
-          <label>选择照片<input type="file" id="photo-files" accept="image/jpeg,image/png,image/webp" multiple></label>
-          <p id="photo-status" role="status"></p>
-          <div id="photo-fields"></div>
-        </details>
       </div>
       <div class="project-copy">
         <div class="project-summary">
@@ -75,7 +68,7 @@
           <div><dt>业态组合</dt><dd id="project-uses" class="uses"></dd></div>
           <div><dt>服务价值</dt><dd id="project-value"></dd></div>
         </dl>
-        <div class="project-links"><a id="project-source" class="source" target="_blank" rel="noopener noreferrer">查看公开资料</a><a id="project-location-link" class="source" target="_blank" rel="noopener noreferrer">在高德地图查找</a></div>
+        <div class="project-links"><a id="project-details" class="source">查看项目详情</a><a id="project-source" class="source" target="_blank" rel="noopener noreferrer">查看公开资料</a><a id="project-location-link" class="source" target="_blank" rel="noopener noreferrer">在高德地图查找</a></div>
       </div>
     </article>
   </section>

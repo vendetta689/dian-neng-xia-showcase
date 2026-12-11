@@ -178,19 +178,13 @@ function renderRail() {
   const state = document.createElement('p');
   state.textContent = project.status + (project.precise ? '' : ' / 城市级示意');
   const link = document.createElement('a');
-  link.href = project.detailUrl ?? '#project';
+  link.href = project.detailUrl;
   link.textContent = '查看项目详情';
-  if (!project.detailUrl) {
-    link.addEventListener('click', event => {
-      event.preventDefault();
-      openProject(project);
-    });
-  }
   preview.append(media, title, place, state, link);
 }
 
 function paintAtlasPhoto(target, project) {
-  setPhoto(target, project, galleries.get(project.id)?.[0]);
+  setPhoto(target, project);
   if (target.classList.contains('atlas-thumb')) {
     const image = target.querySelector('img');
     if (image) image.alt = '';
