@@ -30,7 +30,7 @@ for (const [index, photo] of jiuhePhotos.entries()) {
   button.append(image);
   button.addEventListener('click', () => showPhoto(index));
   figure.append(button, caption);
-  const target = ['#main-photo', '#layout-photos', '#day-photos', '#night-photos', '#night-photos'][index];
+  const target = ['#main-photo', '#layout-photos', '#day-photos'][index] ?? '#night-photos';
   document.querySelector(target).append(figure);
 }
 

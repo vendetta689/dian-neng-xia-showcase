@@ -1,6 +1,31 @@
 // Set this to the public HTTPS directory served by the NAS, with a trailing slash.
 const publishedDataBase = 'https://media.dnxpower.space:8443/';
 const showcaseEntries = document.currentScript.dataset.entry.split(' ');
+const publishedGalleries = new Map();
+
+function loadPublishedGallery(projectId) {
+  const folder = projectId === 'hangzhou' ? 'jiuhe-road' : projectId;
+  if (!publishedDataBase || !/^[a-z0-9-]+$/.test(folder)) return Promise.resolve([]);
+  if (!publishedGalleries.has(folder)) {
+    const url = new URL('assets/' + folder + '/gallery.json', publishedDataBase);
+    publishedGalleries.set(folder, fetch(url, {
+      credentials: 'omit',
+      signal: AbortSignal.timeout?.(3500),
+    }).then(async response => {
+      if (!response.ok) return [];
+      const {photos} = await response.json();
+      if (!Array.isArray(photos) || photos.length > 12 || !photos.every(photo => photo &&
+        typeof photo.file === 'string' && /^[a-z0-9-]+\.(jpe?g|png|webp)$/.test(photo.file) &&
+        typeof photo.caption === 'string' && photo.caption.length <= 100)) return [];
+      return photos.map(photo => ({
+        url: new URL(photo.file, url).href,
+        caption: photo.caption,
+        alt: photo.caption,
+      }));
+    }).catch(() => []));
+  }
+  return publishedGalleries.get(folder);
+}
 
 function isPublishedStation(row, regions) {
   if (!Array.isArray(row) || row.length < 4 || row.length > 7) return false;
@@ -39,7 +64,9 @@ async function loadPublishedData() {
       regionDirectory = regions;
       stationRows = stations;
     }
-    for (const photo of jiuhePhotos) photo.url = new URL(photo.url, base).href;
+    const gallery = await loadPublishedGallery('hangzhou');
+    if (gallery.length) jiuhePhotos.splice(0, jiuhePhotos.length, ...gallery);
+    else for (const photo of jiuhePhotos) photo.url = new URL(photo.url, base).href;
     return 'nas';
   } catch (error) {
     console.warn('Using the bundled showcase data.', error);

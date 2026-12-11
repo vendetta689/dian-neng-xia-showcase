@@ -102,6 +102,15 @@ function visiblePhotos() {
   return local.length ? local : (current.photos ?? []);
 }
 
+async function refreshPublishedGallery(project) {
+  if (document.documentElement.dataset.catalogSource !== 'nas' || project.id === 'hangzhou') return;
+  const photos = await loadPublishedGallery(project.id);
+  if (!photos.length || project.photos === photos) return;
+  project.photos = photos;
+  refreshCover(project);
+  if (current.id === project.id) refreshPhotos();
+}
+
 async function persistPhotos(project, revision, message) {
   pendingUpload = true;
   upload.disabled = true;
@@ -161,6 +170,7 @@ get('photo-next').addEventListener('click', () => showPhoto(photoIndex + 1));
 document.addEventListener('projectchange', () => {
   status.textContent = '';
   refreshPhotos();
+  refreshPublishedGallery(current);
 });
 document.getElementById('case-list').addEventListener('galleryrender', () => projects.forEach(refreshCover));
 upload.disabled = true;
