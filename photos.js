@@ -1,5 +1,20 @@
 const lightbox = get('lightbox');
+const projectsById = new Map(projects.map(project => [project.id, project]));
+const observedCovers = new Set();
+const visibleCovers = new Set();
+const coverRequests = new Map();
 let photoIndex = 0;
+
+const coverObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (isIntersecting && target.isConnected) {
+      visibleCovers.add(target);
+      refreshPublishedGallery(projectsById.get(target.dataset.cover));
+    } else {
+      visibleCovers.delete(target);
+    }
+  }
+}, { rootMargin: '180px 0px' }) : null;
 
 function showPhoto(index) {
   const photos = current.photos ?? [];
@@ -41,15 +56,44 @@ function refreshPhotos() {
   }));
 }
 
-async function refreshPublishedGallery(project) {
-  if (document.documentElement.dataset.catalogSource !== 'nas' || project.id === 'hangzhou') return;
-  const photos = await loadPublishedGallery(project.id);
-  if (!photos.length || project.photos === photos) return;
-  project.photos = photos;
-  for (const tile of document.querySelectorAll('[data-cover]')) {
-    if (tile.dataset.cover === project.id) setPhoto(tile, project);
+function refreshPublishedGallery(project, refresh = false) {
+  if (!project || coverRequests.has(project.id)) return;
+  coverRequests.set(project.id, loadPublishedCase(project.id, { refresh }).then(published => {
+    if (!published) return;
+    const previous = project.photos ?? [];
+    const photos = published.photos;
+    if (photos.length === previous.length && photos.every((photo, index) =>
+      photo.url === previous[index].url && photo.caption === previous[index].caption)) return;
+    project.photos = photos;
+    for (const tile of observedCovers) {
+      if (tile.isConnected && tile.dataset.cover === project.id) setPhoto(tile, project);
+    }
+    if (current.id === project.id) refreshPhotos();
+  }).finally(() => coverRequests.delete(project.id)));
+}
+
+function observeProjectCovers(root) {
+  for (const tile of observedCovers) {
+    if (tile.isConnected) continue;
+    coverObserver?.unobserve(tile);
+    observedCovers.delete(tile);
+    visibleCovers.delete(tile);
   }
-  if (current.id === project.id) refreshPhotos();
+  for (const tile of root.querySelectorAll('[data-cover]')) {
+    if (observedCovers.has(tile)) continue;
+    observedCovers.add(tile);
+    if (coverObserver) coverObserver.observe(tile);
+    else {
+      visibleCovers.add(tile);
+      refreshPublishedGallery(projectsById.get(tile.dataset.cover));
+    }
+  }
+}
+
+function refreshVisibleCovers() {
+  const ids = new Set([current.id]);
+  for (const tile of visibleCovers) if (tile.isConnected) ids.add(tile.dataset.cover);
+  for (const id of ids) refreshPublishedGallery(projectsById.get(id), true);
 }
 
 get('photo-back').addEventListener('click', () => showPhoto(photoIndex - 1));
@@ -57,6 +101,15 @@ get('photo-next').addEventListener('click', () => showPhoto(photoIndex + 1));
 document.addEventListener('projectchange', () => {
   refreshPhotos();
   refreshPublishedGallery(current);
+});
+const caseList = get('case-list');
+caseList.addEventListener('galleryrender', () => observeProjectCovers(caseList));
+observeProjectCovers(caseList);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') refreshVisibleCovers();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) refreshVisibleCovers();
 });
 refreshPhotos();
 refreshPublishedGallery(current);

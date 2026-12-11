@@ -94,7 +94,8 @@ function setPhoto(target, project, photo = project.photos?.[0]) {
   if (photo) {
     const img = document.createElement('img');
     img.src = photo.url;
-    img.alt = photo.alt || photo.caption || project.name + '现场照片';
+    img.alt = target.classList.contains('atlas-thumb') ? '' : (photo.alt || photo.caption || project.name + '现场照片');
+    if (target.matches('.atlas-thumb, .case-media')) img.loading = 'lazy';
     target.append(img);
   }
   if (!photo) {

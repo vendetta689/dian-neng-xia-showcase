@@ -146,7 +146,7 @@ function renderRail() {
     const thumbnail = document.createElement('span');
     thumbnail.className = 'atlas-thumb';
     thumbnail.dataset.cover = project.id;
-    paintAtlasPhoto(thumbnail, project);
+    setPhoto(thumbnail, project);
     const labels = document.createElement('span');
     const title = document.createElement('strong');
     title.textContent = project.name;
@@ -162,6 +162,7 @@ function renderRail() {
     return button;
   });
   list.replaceChildren(...buttons);
+  observeProjectCovers(list);
   const preview = get('atlas-preview');
   preview.hidden = !activeProject;
   preview.replaceChildren();
@@ -170,7 +171,7 @@ function renderRail() {
   const media = document.createElement('div');
   media.className = 'atlas-feature-image';
   media.dataset.cover = project.id;
-  paintAtlasPhoto(media, project);
+  setPhoto(media, project);
   const title = document.createElement('h2');
   title.textContent = project.name;
   const place = document.createElement('p');
@@ -181,14 +182,7 @@ function renderRail() {
   link.href = project.detailUrl;
   link.textContent = '查看项目详情';
   preview.append(media, title, place, state, link);
-}
-
-function paintAtlasPhoto(target, project) {
-  setPhoto(target, project);
-  if (target.classList.contains('atlas-thumb')) {
-    const image = target.querySelector('img');
-    if (image) image.alt = '';
-  }
+  observeProjectCovers(preview);
 }
 
 function resetMap() {

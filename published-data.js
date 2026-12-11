@@ -3,13 +3,14 @@ const publishedDataBase = 'https://media.dnxpower.space:8443/';
 const showcaseEntries = document.currentScript.dataset.entry.split(' ');
 const publishedGalleries = new Map();
 
-function loadPublishedCase(projectId) {
+function loadPublishedCase(projectId, { refresh = false } = {}) {
   const folder = projectId === 'hangzhou' ? 'jiuhe-road' : projectId;
   if (!publishedDataBase || !/^[a-z0-9-]+$/.test(folder)) return Promise.resolve(null);
-  if (!publishedGalleries.has(folder)) {
+  if (refresh || !publishedGalleries.has(folder)) {
     const url = new URL('assets/' + folder + '/gallery.json', publishedDataBase);
     publishedGalleries.set(folder, fetch(url, {
       credentials: 'omit',
+      cache: 'no-cache',
       signal: AbortSignal.timeout?.(3500),
     }).then(async response => {
       if (!response.ok) return null;
