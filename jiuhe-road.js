@@ -1,6 +1,13 @@
 const viewer = document.querySelector('#photo-viewer');
 let selectedPhoto = 0;
 
+if (document.documentElement.dataset.catalogSource === 'nas') {
+  loadPublishedCase('hangzhou').then(project => {
+    if (project?.video) mountCaseVideo(document.querySelector('#main-photo'), project.video,
+      jiuhePhotos[0], '九和路电动出行服务区');
+  });
+}
+
 function showPhoto(index) {
   selectedPhoto = (index + jiuhePhotos.length) % jiuhePhotos.length;
   const photo = jiuhePhotos[selectedPhoto];

@@ -26,23 +26,32 @@ async function showCase() {
     find('facts').hidden = true;
     return;
   }
-  document.title = project.name + '｜电能侠';
-  find('case-title').textContent = project.name;
+  const published = document.documentElement.dataset.catalogSource === 'nas'
+    ? await loadPublishedCase(project.id) : null;
+  const details = published?.details ?? {};
+  const name = details.name || project.name;
+  document.title = name + '｜电能侠';
+  find('case-title').textContent = name;
   find('case-location').textContent = project.province + ' · ' + project.city;
-  find('case-intro').textContent = project.intro;
-  appendFact('case-facts', '地址', project.address);
-  appendFact('case-facts', '项目状态', project.status);
-  for (const [value, name] of project.metrics) appendFact('case-facts', name, value);
-  appendFact('case-operations', '场地取得', project.land);
-  appendFact('case-operations', '合作与运营', project.partners);
-  appendFact('case-operations', '业态组合', project.uses.join('、'));
-  appendFact('case-operations', '服务价值', project.value);
+  find('case-intro').textContent = details.intro ?? project.intro;
+  appendFact('case-facts', '地址', details.address ?? project.address);
+  appendFact('case-facts', '项目状态', details.status ?? project.status);
+  const metrics = details.metrics === undefined ? project.metrics
+    : details.metrics.split('\n').map(line => {
+      const [label, value] = line.split('｜');
+      return [value?.trim(), label.trim()];
+    });
+  for (const [value, label] of metrics) appendFact('case-facts', label, value);
+  appendFact('case-operations', '场地取得', details.land ?? project.land);
+  appendFact('case-operations', '合作与运营', details.partners ?? project.partners);
+  appendFact('case-operations', '业态组合', details.uses ?? project.uses.join('、'));
+  appendFact('case-operations', '服务价值', details.value ?? project.value);
   appendLink('case-source', project.source === project.mapSource ? '' : project.source);
   appendLink('case-map', project.mapSource);
 
-  const published = document.documentElement.dataset.catalogSource === 'nas'
-    ? await loadPublishedGallery(project.id) : [];
-  const photos = published.length ? published : (project.photos ?? []);
+  const photos = published?.photos.length ? published.photos : (project.photos ?? []);
+  const video = published?.video;
+  if (video) mountCaseVideo(find('main-photo'), video, photos[0], name);
   if (!photos.length) return;
   const viewer = find('photo-viewer');
   let selected = 0;
@@ -60,6 +69,7 @@ async function showCase() {
   find('viewer-prev').addEventListener('click', () => openPhoto(selected - 1));
   find('viewer-next').addEventListener('click', () => openPhoto(selected + 1));
   for (const [index, photo] of photos.entries()) {
+    if (!index && video) continue;
     const figure = document.createElement('figure');
     const button = document.createElement('button');
     const image = document.createElement('img');

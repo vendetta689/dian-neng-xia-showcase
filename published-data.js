@@ -3,28 +3,42 @@ const publishedDataBase = 'https://media.dnxpower.space:8443/';
 const showcaseEntries = document.currentScript.dataset.entry.split(' ');
 const publishedGalleries = new Map();
 
-function loadPublishedGallery(projectId) {
+function loadPublishedCase(projectId) {
   const folder = projectId === 'hangzhou' ? 'jiuhe-road' : projectId;
-  if (!publishedDataBase || !/^[a-z0-9-]+$/.test(folder)) return Promise.resolve([]);
+  if (!publishedDataBase || !/^[a-z0-9-]+$/.test(folder)) return Promise.resolve(null);
   if (!publishedGalleries.has(folder)) {
     const url = new URL('assets/' + folder + '/gallery.json', publishedDataBase);
     publishedGalleries.set(folder, fetch(url, {
       credentials: 'omit',
       signal: AbortSignal.timeout?.(3500),
     }).then(async response => {
-      if (!response.ok) return [];
-      const {photos} = await response.json();
+      if (!response.ok) return null;
+      const {photos, details, videos} = await response.json();
       if (!Array.isArray(photos) || photos.length > 12 || !photos.every(photo => photo &&
         typeof photo.file === 'string' && /^[a-z0-9-]+\.(jpe?g|png|webp)$/.test(photo.file) &&
-        typeof photo.caption === 'string' && photo.caption.length <= 100)) return [];
-      return photos.map(photo => ({
-        url: new URL(photo.file, url).href,
-        caption: photo.caption,
-        alt: photo.caption,
-      }));
-    }).catch(() => []));
+        typeof photo.caption === 'string' && photo.caption.length <= 100)) return null;
+      const editable = ['name', 'address', 'status', 'intro', 'land', 'partners', 'uses', 'value', 'metrics'];
+      const text = Object.fromEntries(editable.filter(key => typeof details?.[key] === 'string')
+        .map(key => [key, details[key]]));
+      const first = Array.isArray(videos) ? videos[0] : null;
+      return {
+        photos: photos.map(photo => ({
+          url: new URL(photo.file, url).href,
+          caption: photo.caption,
+          alt: photo.caption,
+        })),
+        details: text,
+        video: first && typeof first.file === 'string' && /^[a-z0-9-]+\.mp4$/.test(first.file)
+          ? { url: new URL(first.file, url).href, caption: typeof first.caption === 'string' ? first.caption : '' }
+          : null,
+      };
+    }).catch(() => null));
   }
   return publishedGalleries.get(folder);
+}
+
+async function loadPublishedGallery(projectId) {
+  return (await loadPublishedCase(projectId))?.photos ?? [];
 }
 
 function isPublishedStation(row, regions) {
