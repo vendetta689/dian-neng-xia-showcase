@@ -2,10 +2,15 @@ const viewer = document.querySelector('#photo-viewer');
 let selectedPhoto = 0;
 
 if (document.documentElement.dataset.catalogSource === 'nas') {
+  if (!isHangzhouPublished) location.replace('project.html?id=hangzhou');
   loadPublishedCase('hangzhou').then(project => {
     if (project?.video) mountCaseVideo(document.querySelector('#main-photo'), project.video,
       jiuhePhotos[0], '九和路电动出行服务区');
   });
+}
+
+if (jiuhePhotos.length === 0) {
+  for (const id of ['layout-photos', 'day-photos', 'night-photos']) document.getElementById(id).hidden = true;
 }
 
 function showPhoto(index) {

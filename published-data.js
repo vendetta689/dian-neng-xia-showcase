@@ -1,7 +1,11 @@
 // Set this to the public HTTPS directory served by the NAS, with a trailing slash.
 const publishedDataBase = 'https://media.dnxpower.space:8443/';
 const showcaseEntries = document.currentScript.dataset.entry.split(' ');
+const releaseQuery = new URL(document.currentScript.src).search;
 const publishedGalleries = new Map();
+const stageLabels = { built: '已建成', building: '建设中', unknown: '待确认' };
+let publishedStages = {};
+let isHangzhouPublished = true;
 
 function loadPublishedCase(projectId, { refresh = false } = {}) {
   const folder = projectId === 'hangzhou' ? 'jiuhe-road' : projectId;
@@ -38,10 +42,6 @@ function loadPublishedCase(projectId, { refresh = false } = {}) {
   return publishedGalleries.get(folder);
 }
 
-async function loadPublishedGallery(projectId) {
-  return (await loadPublishedCase(projectId))?.photos ?? [];
-}
-
 function isPublishedStation(row, regions) {
   if (!Array.isArray(row) || row.length < 4 || row.length > 7) return false;
   const [id, cityCode, name, address, poi = '', point = null, report] = row;
@@ -63,25 +63,31 @@ async function loadPublishedData() {
     }
     const response = await fetch(new URL('stations.json', base), {
       credentials: 'omit',
+      cache: 'no-cache',
       signal: AbortSignal.timeout?.(4000),
     });
     if (!response.ok) throw new Error('Station catalog HTTP ' + response.status);
-    const {version, regions, stations} = await response.json();
+    const {version, regions, stations, stages, draftStations} = await response.json();
     if (version !== 1 || !regions || Array.isArray(regions) ||
         !Object.values(regions).every(region => Array.isArray(region) && region.length === 3 &&
           typeof region[0] === 'string' && typeof region[1] === 'string' && Number.isInteger(region[2])) ||
-        !Array.isArray(stations) || !stations.length ||
+        !Array.isArray(stations) ||
         !stations.every(row => isPublishedStation(row, regions)) ||
         new Set(stations.map(row => row[0])).size !== stations.length) {
       throw new Error('Invalid station catalog');
     }
+    const drafts = new Set(Array.isArray(draftStations) ? draftStations : []);
+    const visibleStations = stations.filter(([id]) => !drafts.has(id));
+    publishedStages = stages ?? {};
+    isHangzhouPublished = visibleStations.some(([id]) => id === 'hangzhou');
     if (typeof stationRows !== 'undefined') {
       regionDirectory = regions;
-      stationRows = stations;
+      stationRows = visibleStations;
     }
-    const gallery = await loadPublishedGallery('hangzhou');
-    if (gallery.length) jiuhePhotos.splice(0, jiuhePhotos.length, ...gallery);
-    else for (const photo of jiuhePhotos) photo.url = new URL(photo.url, base).href;
+    if (isHangzhouPublished) {
+      const gallery = await loadPublishedCase('hangzhou');
+      if (gallery) jiuhePhotos.splice(0, jiuhePhotos.length, ...gallery.photos);
+    }
     return 'nas';
   } catch (error) {
     console.warn('Using the bundled showcase data.', error);
@@ -92,7 +98,7 @@ async function loadPublishedData() {
 function loadShowcaseEntry(path) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = path;
+    script.src = path + releaseQuery;
     script.onload = resolve;
     script.onerror = () => reject(new Error('Unable to load ' + path));
     document.head.append(script);

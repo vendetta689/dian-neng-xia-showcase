@@ -35,6 +35,7 @@ async function showCase() {
   find('case-location').textContent = project.province + ' · ' + project.city;
   find('case-intro').textContent = details.intro ?? project.intro;
   appendFact('case-facts', '地址', details.address ?? project.address);
+  appendFact('case-facts', '建设状态', stageLabels[project.stage]);
   appendFact('case-facts', '项目状态', details.status ?? project.status);
   const metrics = details.metrics === undefined ? project.metrics
     : details.metrics.split('\n').map(line => {
@@ -49,7 +50,7 @@ async function showCase() {
   appendLink('case-source', project.source === project.mapSource ? '' : project.source);
   appendLink('case-map', project.mapSource);
 
-  const photos = published?.photos.length ? published.photos : (project.photos ?? []);
+  const photos = published?.photos ?? project.photos ?? [];
   const video = published?.video;
   if (video) mountCaseVideo(find('main-photo'), video, photos[0], name);
   if (!photos.length) return;

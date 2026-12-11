@@ -1,6 +1,7 @@
 const get = (id) => document.getElementById(id);
 const provinceSelect = get('province');
 const citySelect = get('city');
+const stageSelect = get('stage-filter');
 let current = projects[0];
 provinceSelect.add(new Option('全部省份', 'all'));
 for (const name of new Set(projects.map(project => project.province))) provinceSelect.add(new Option(name, name));
@@ -9,12 +10,14 @@ provinceSelect.addEventListener('change', () => {
   renderGallery();
 });
 citySelect.addEventListener('change', renderGallery);
+stageSelect.addEventListener('change', renderGallery);
 
 function choose(project) {
   current = project;
   get('project-location').textContent = project.city + ' · ' + project.address;
   get('project-name').textContent = project.name;
-  get('project-status').textContent = project.status + ' · ' + (project.precise ? '高德站点位置' : '城市级示意');
+  get('project-status').replaceChildren(makeStageTag(project), ' · ' + project.status +
+    ' · ' + (project.precise ? '站点坐标' : '城市级示意'));
   get('project-intro').textContent = project.intro;
   get('project-land').textContent = project.land;
   get('project-partners').textContent = project.partners;
@@ -55,13 +58,15 @@ function refreshCities() {
 function filterProjects() {
   return projects.filter(project =>
     (provinceSelect.value === 'all' || provinceSelect.value === project.province) &&
-    (citySelect.value === 'all' || Number(citySelect.value) === project.cityCode)
+    (citySelect.value === 'all' || Number(citySelect.value) === project.cityCode) &&
+    (stageSelect.value === 'all' || stageSelect.value === project.stage)
   );
 }
 
 function renderGallery() {
   const gallery = get('case-list');
   gallery.replaceChildren(...filterProjects().map(makeCaseButton));
+  get('result-count').textContent = filterProjects().length + ' 条场站记录';
   gallery.dispatchEvent(new Event('galleryrender'));
 }
 
@@ -76,10 +81,18 @@ function makeCaseButton(project) {
   setPhoto(picture, project);
   const place = document.createElement('small');
   const name = document.createElement('strong');
-  place.textContent = project.province + ' · ' + project.city + ' / ' + project.status;
+  place.append(project.province + ' · ' + project.city + ' ', makeStageTag(project));
   name.textContent = project.name;
   link.append(picture, name, place);
   return link;
+}
+
+function makeStageTag(project) {
+  const tag = document.createElement('span');
+  tag.className = 'stage-tag';
+  tag.dataset.stage = project.stage;
+  tag.textContent = stageLabels[project.stage];
+  return tag;
 }
 
 function openProject(project) {
@@ -96,13 +109,8 @@ function setPhoto(target, project, photo = project.photos?.[0]) {
     img.src = photo.url;
     img.alt = target.classList.contains('atlas-thumb') ? '' : (photo.alt || photo.caption || project.name + '现场照片');
     if (target.matches('.atlas-thumb, .case-media')) img.loading = 'lazy';
+    img.addEventListener('error', () => img.remove(), { once: true });
     target.append(img);
-  }
-  if (!photo) {
-    const note = document.createElement('span');
-    note.className = 'photo-note';
-    note.textContent = '待补项目实景';
-    target.append(note);
   }
 }
 
@@ -111,7 +119,8 @@ get('coverage-summary').textContent =
   new Set(projects.map(project => project.provinceCode)).size + ' 个省级区域 / ' +
   new Set(projects.map(project => project.cityCode)).size + ' 个城市';
 renderGallery();
-choose(current);
+if (current) choose(current);
+else get('project').hidden = true;
 
 const models = [
   {

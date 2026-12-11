@@ -46,6 +46,11 @@ const projects = stationRows.map(([id, cityCode, name, address, poi, point, repo
   const status = featured
     ? (id === 'yancheng' ? '有试运营报道' : '有投运报道')
     : !report && !poi ? '项目资料收录 · 运营待核' : '公开目录收录 · 运营待核';
+  const reportStatus = caseNotes[id]?.status ?? status;
+  const suppliedStage = publishedStages[id];
+  const stage = Object.hasOwn(stageLabels, suppliedStage) ? suppliedStage
+    : reportStatus.includes('建设中') ? 'building'
+    : /有(?:投运|运营|试运营)报道/.test(reportStatus) ? 'built' : 'unknown';
   return {
     name, province, city, intro: '已收录场站基础资料，具体运营状态以场站公示为准。',
     metrics: [], land: '场地取得方式待补充。', partners: '合作与运营分工待补充。',
@@ -53,7 +58,7 @@ const projects = stationRows.map(([id, cityCode, name, address, poi, point, repo
     ...featured, ...caseNotes[id],
     id, provinceCode, cityCode, address, map: point ?? regionShapes.get(cityCode),
     detailUrl: featured?.detailUrl ?? 'project.html?id=' + encodeURIComponent(id),
-    status: caseNotes[id]?.status ?? status, mapSource, precise: Boolean(point),
+    status: reportStatus, stage, mapSource, precise: Boolean(point),
     source: featured?.source ?? report ?? mapSource,
   };
 });

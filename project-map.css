@@ -31,7 +31,11 @@
 .atlas-row[aria-pressed=true]{border-left-color:#7fb6fb}
 .atlas-row span:nth-child(2){min-width:0}
 .atlas-row strong,.atlas-row small{display:block;line-height:1.45}
-.atlas-thumb,.atlas-feature-image{position:relative;display:block;overflow:hidden;background:repeating-linear-gradient(135deg,#30413a 0 1px,transparent 1px 8px),#1c2925}
+.atlas-thumb,.atlas-feature-image{position:relative;display:block;overflow:hidden;background:#131b21}
+.case-media{background:#131b21}
+.stage-tag{display:inline-block;margin-inline-start:.4em;padding:.1em .45em;border:1px solid currentColor;border-radius:3px;color:#b9c3d1;font-size:.78em;white-space:nowrap}
+.stage-tag[data-stage=built]{color:#89d8ba}
+.stage-tag[data-stage=building]{color:#a9c8fb}
 .atlas-thumb{width:61px;height:57px}
 .atlas-thumb img,.atlas-feature-image img{width:100%;height:100%;object-fit:cover}
 .atlas-thumb .photo-note{display:none}

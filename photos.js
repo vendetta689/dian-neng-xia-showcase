@@ -91,7 +91,7 @@ function observeProjectCovers(root) {
 }
 
 function refreshVisibleCovers() {
-  const ids = new Set([current.id]);
+  const ids = new Set(current ? [current.id] : []);
   for (const tile of visibleCovers) if (tile.isConnected) ids.add(tile.dataset.cover);
   for (const id of ids) refreshPublishedGallery(projectsById.get(id), true);
 }
@@ -111,5 +111,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pageshow', event => {
   if (event.persisted) refreshVisibleCovers();
 });
-refreshPhotos();
-refreshPublishedGallery(current);
+if (current) {
+  refreshPhotos();
+  refreshPublishedGallery(current);
+}

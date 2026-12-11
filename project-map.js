@@ -87,7 +87,7 @@ function mountMarkers() {
   cluster.clearLayers();
   selectedLayer.clearLayers();
   markers.clear();
-  for (const project of filterProjects()) {
+  for (const project of filterProjects().filter(project => Array.isArray(project.map))) {
     const [longitude, latitude] = project.map;
     const selected = activeProject?.id === project.id;
     const marker = L.marker([latitude, longitude], {
@@ -151,7 +151,7 @@ function renderRail() {
     const title = document.createElement('strong');
     title.textContent = project.name;
     const place = document.createElement('small');
-    place.textContent = project.province + ' · ' + project.city + ' / ' + project.status;
+    place.append(project.province + ' · ' + project.city + ' ', makeStageTag(project));
     labels.append(title, place);
     button.append(thumbnail, labels);
     button.addEventListener('click', () => {
@@ -177,7 +177,7 @@ function renderRail() {
   const place = document.createElement('p');
   place.textContent = project.city + ' · ' + project.address;
   const state = document.createElement('p');
-  state.textContent = project.status + (project.precise ? '' : ' / 城市级示意');
+  state.append(makeStageTag(project), project.precise ? '' : ' · 城市级示意');
   const link = document.createElement('a');
   link.href = project.detailUrl;
   link.textContent = '查看项目详情';
@@ -215,8 +215,9 @@ function switchView(mapVisible) {
 
 function fitFilteredProjects(results) {
   pendingFilteredView = false;
-  if (results.length && results.length !== projects.length) {
-    const view = L.latLngBounds(results.map(project => {
+  const located = results.filter(project => Array.isArray(project.map));
+  if (located.length && results.length !== projects.length) {
+    const view = L.latLngBounds(located.map(project => {
       const [longitude, latitude] = project.map;
       return [latitude, longitude];
     }));
@@ -226,6 +227,7 @@ function fitFilteredProjects(results) {
 
 get('map-home').addEventListener('click', () => {
   provinceSelect.value = 'all';
+  stageSelect.value = 'all';
   refreshCities();
   activeProject = null;
   renderGallery();

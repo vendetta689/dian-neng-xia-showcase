@@ -8,13 +8,13 @@
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="MarkerCluster.css">
 <link rel="stylesheet" href="portfolio.css">
-<link rel="stylesheet" href="project-map.css">
+<link rel="stylesheet" href="project-map.css?v=2">
 <script src="leaflet.js" defer></script>
 <script src="leaflet.markercluster.js" defer></script>
 <script src="map-boundaries.js" defer></script>
 <script src="station-directory.js" defer></script>
 <script src="jiuhe-photos.js" defer></script>
-<script src="published-data.js" defer data-entry="projects.js app.js photos.js project-map.js"></script>
+<script src="published-data.js?v=2" defer data-entry="projects.js app.js photos.js project-map.js"></script>
 </head>
 <body id="top">
 <header class="site-bar">
@@ -28,11 +28,11 @@
     <div class="atlas-bar">
       <div class="atlas-heading"><h1 id="layout-title">场站布局</h1><p id="coverage-summary"></p></div>
       <div class="atlas-actions">
-        <div class="selects"><label><span class="sr-only">省级区域</span><select id="province"></select></label><label><span class="sr-only">城市</span><select id="city"></select></label></div>
+        <div class="selects"><label><span class="sr-only">省级区域</span><select id="province"></select></label><label><span class="sr-only">城市</span><select id="city"></select></label><label><span class="sr-only">建设状态</span><select id="stage-filter"><option value="all">全部状态</option><option value="built">已建成</option><option value="building">建设中</option><option value="unknown">待确认</option></select></label></div>
         <div class="view-controls" aria-label="浏览方式"><button type="button" id="map-mode" aria-pressed="true">地图</button><button type="button" id="grid-mode" aria-pressed="false">图集</button></div>
       </div>
     </div>
-    <div class="atlas-results"><p id="result-count" aria-live="polite"></p><span>收录范围截至 2026.12.02</span></div>
+    <div class="atlas-results"><p id="result-count" aria-live="polite"></p></div>
     <div class="atlas" id="atlas">
       <aside class="atlas-rail" aria-label="项目列表">
         <article id="atlas-preview" class="atlas-preview" hidden></article>
