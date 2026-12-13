@@ -1,5 +1,5 @@
 // Set this to the public HTTPS directory served by the NAS, with a trailing slash.
-const publishedDataBase = 'https://media.dnxpower.space:8443/';
+const publishedDataBase = 'https://media.dnxpower.xyz:8443/';
 const showcaseEntries = document.currentScript.dataset.entry.split(' ');
 const releaseQuery = new URL(document.currentScript.src).search;
 const publishedGalleries = new Map();
@@ -84,9 +84,11 @@ async function loadPublishedData() {
       regionDirectory = regions;
       stationRows = visibleStations;
     }
-    if (isHangzhouPublished) {
+    if (isHangzhouPublished && showcaseEntries.includes('jiuhe-road.js')) {
       const gallery = await loadPublishedCase('hangzhou');
       if (gallery) jiuhePhotos.splice(0, jiuhePhotos.length, ...gallery.photos);
+    } else if (typeof jiuhePhotos !== 'undefined') {
+      jiuhePhotos.length = 0;
     }
     return 'nas';
   } catch (error) {
@@ -98,6 +100,7 @@ async function loadPublishedData() {
 function loadShowcaseEntry(path) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
+    script.async = false;
     script.src = path + releaseQuery;
     script.onload = resolve;
     script.onerror = () => reject(new Error('Unable to load ' + path));
@@ -107,7 +110,7 @@ function loadShowcaseEntry(path) {
 
 async function startShowcase() {
   document.documentElement.dataset.catalogSource = await loadPublishedData();
-  for (const path of showcaseEntries) await loadShowcaseEntry(path);
+  await Promise.all(showcaseEntries.map(loadShowcaseEntry));
 }
 
 startShowcase().catch(error => console.error(error));
