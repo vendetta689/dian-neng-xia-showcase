@@ -31,10 +31,10 @@ function makeCoverageLayer(geography, cityLevel) {
       const districtOfMunicipality = cityLevel && cityCounts.has(Math.floor(code / 10000) * 10000);
       return {
         className: count ? 'covered-region' : '',
-        color: count ? '#53769a' : feature.properties.name ? '#3b454e' : '#58636d',
+        color: count ? '#53687e' : feature.properties.name ? '#3a3a3a' : '#555',
         weight: count ? 1.0 : 0.75,
-        fillColor: count ? '#5688bc' : '#222930',
-        fillOpacity: !feature.properties.name || districtOfMunicipality ? 0 : count ? (cityLevel ? 0.23 : 0.33) : 1,
+        fillColor: count ? '#6896c6' : '#242424',
+        fillOpacity: !feature.properties.name || districtOfMunicipality ? 0 : count ? (cityLevel ? 0.15 : 0.28) : 1,
         dashArray: feature.properties.name ? null : '3 4',
       };
     },
@@ -110,6 +110,9 @@ function selectAtlasProject(project, moveCamera) {
   choose(project);
   mountMarkers();
   renderRail();
+  if (get('atlas-preview').offsetParent && getComputedStyle(get('atlas-preview')).position === 'static') {
+    get('atlas-list').parentElement.scrollTop = 0;
+  }
   const marker = markers.get(project.id);
   if (!moveCamera || !marker) return;
   atlasMap.stop();
@@ -164,11 +167,13 @@ function renderRail() {
   list.replaceChildren(...buttons);
   observeProjectCovers(list);
   const preview = get('atlas-preview');
-  preview.hidden = !activeProject;
+  const project = activeProject ?? filterProjects()[0];
+  preview.hidden = !project;
   preview.replaceChildren();
-  if (!activeProject) return;
-  const project = activeProject;
-  const media = document.createElement('div');
+  if (!project) return;
+  const media = document.createElement('a');
+  media.href = project.detailUrl;
+  media.setAttribute('aria-label', '查看' + project.name);
   media.className = 'atlas-feature-image';
   media.dataset.cover = project.id;
   setPhoto(media, project);
@@ -179,6 +184,7 @@ function renderRail() {
   const state = document.createElement('p');
   state.append(makeStageTag(project), project.precise ? '' : ' · 城市级示意');
   const link = document.createElement('a');
+  link.className = 'preview-link';
   link.href = project.detailUrl;
   link.textContent = '查看项目详情';
   preview.append(media, title, place, state, link);
@@ -203,6 +209,8 @@ function updateMapControls() {
 }
 
 function switchView(mapVisible) {
+  get('map-nav').toggleAttribute('data-active', mapVisible);
+  get('grid-nav').toggleAttribute('data-active', !mapVisible);
   atlasView.hidden = !mapVisible;
   gridView.hidden = mapVisible;
   get('map-mode').setAttribute('aria-pressed', String(mapVisible));
@@ -230,6 +238,7 @@ get('map-home').addEventListener('click', () => {
   stageSelect.value = 'all';
   refreshCities();
   activeProject = null;
+  if (projects.length) choose(projects[0]);
   renderGallery();
 });
 get('zoom-in').addEventListener('click', () => atlasMap.zoomIn());
@@ -239,9 +248,12 @@ get('grid-mode').addEventListener('click', () => switchView(false));
 get('map-nav').addEventListener('click', () => switchView(true));
 get('grid-nav').addEventListener('click', () => switchView(false));
 atlasMap.on('zoomend', updateMapControls);
+atlasMap.on('resize', () => {
+  if (!atlasView.hidden && !activeProject && filterProjects().length === projects.length) resetMap();
+});
 get('case-list').addEventListener('galleryrender', () => {
   const results = filterProjects();
-  get('result-count').textContent = results.length + ' 条场站记录';
+
   if (activeProject && !results.includes(activeProject)) {
     activeProject = null;
     selectionSequence += 1;
@@ -253,8 +265,8 @@ get('case-list').addEventListener('galleryrender', () => {
   else fitFilteredProjects(results);
 });
 
+switchView(true);
 resetMap();
 mountMarkers();
 renderRail();
 updateMapControls();
-get('result-count').textContent = projects.length + ' 条场站记录';

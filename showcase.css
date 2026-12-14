@@ -1,0 +1,116 @@
+/* Shared portfolio rhythm and colour */
+:root {
+  --gutter:48px;
+  --atlas-gutter:var(--gutter);
+  --night:#090909;
+  --page:var(--night);
+  --paper:#fafafa;
+  --mint:#9bcaff;
+  --green:#245c95;
+  font-family:Inter,MiSans,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+body:has(.site-bar){--ink:#171717;--muted:#575757;--line:#dbdbdb}
+body:has(.case-bar){--ink:#fafafa;--muted:#aaa;--line:#303030}
+.wrap{width:calc(100% - 2 * var(--gutter))}
+:focus-visible{outline-color:#77b8ff}
+.site-bar,.map-experience,.case-bar{background:var(--night);color:#fafafa;border-color:#292929}
+.site-bar .header,.case-bar .wrap{min-height:63px;padding-block:8px;gap:16px}
+.brand,.site-bar .brand{font-size:20px;font-weight:650;gap:8px}
+.brand img{width:32px;height:32px}
+.brand small,.site-bar .brand small{color:#bbb;font-size:14px;font-weight:400}
+.header nav,.case-bar nav{display:flex;gap:32px;color:#ccc;font-size:14px;font-weight:400}
+nav a[data-active]{color:#fff;text-decoration:underline;text-underline-offset:8px;text-decoration-color:var(--mint)}
+
+/* Map and catalogue */
+.atlas-bar{min-height:96px;border-color:#292929;padding-block:16px}
+.atlas-heading h1{font-size:32px;letter-spacing:0;line-height:1.25;font-weight:400}
+.coverage-totals{display:flex;gap:8px}
+.coverage-totals p{margin:0;color:#aaa;font-size:13px}
+#result-count::after{content:"·";margin-left:8px}
+.atlas-actions{gap:40px}
+.atlas-actions .selects{gap:24px}
+.atlas-actions select{background:var(--night);border:0;padding:0;min-width:80px;color:#ddd;min-height:40px}
+.view-controls{gap:16px}
+.view-controls button{display:flex;gap:8px;align-items:center;border:0;padding:8px 0;color:#aaa}
+.view-controls [aria-pressed=true]{background:none;color:white;box-shadow:inset 0 -2px var(--mint)}
+.view-controls button::before{content:"";display:block;width:14px;height:14px;background:currentColor}
+#grid-mode::before{background:linear-gradient(currentColor 0 0) 0 0/6px 6px round;mask:linear-gradient(90deg,black 43%,transparent 43% 57%,black 57%) intersect,linear-gradient(black 43%,transparent 43% 57%,black 57%)}
+#map-mode::before{width:10px;height:10px;border:1.5px solid;border-radius:50% 50% 0 50%;background:radial-gradient(currentColor 1.5px,transparent 2px);transform:translateY(-1px) rotate(45deg)}
+.atlas{grid-template-columns:clamp(304px,22vw,368px) minmax(0,1fr);height:max(520px,calc(100dvh - 160px));border-color:#292929}
+.atlas-rail{scrollbar-width:thin;scrollbar-color:#494949 transparent;border-color:#292929}
+.atlas-preview{background:var(--night);padding:16px;border-color:#292929}
+.atlas-preview .atlas-feature-image{display:block;margin:0;border:0;aspect-ratio:16/9;width:100%}
+.atlas-preview .atlas-feature-image:empty{display:none}
+.atlas-preview h2{margin:16px 0 4px;font-size:18px;font-weight:500}
+.atlas-preview p,.atlas-row small,.atlas-grid .case-link small{color:#aaa}
+.atlas-preview .preview-link{margin-top:16px;color:white;border:0}
+.preview-link::after{content:"→";margin-left:8px}
+#atlas-list{padding:8px 0;gap:0}
+.atlas-row{grid-template-columns:56px 1fr;padding:8px 16px;gap:16px;border:0}
+.atlas-row strong,.atlas-grid .case-link strong{font-weight:500}
+.atlas-thumb{height:56px;width:56px}
+.atlas-row:hover,.atlas-row[aria-pressed=true]{background:#1b1b1b}
+.atlas-row[aria-pressed=true]{box-shadow:inset 2px 0 var(--mint)}
+.atlas-thumb,.atlas-feature-image,.atlas-grid .case-media{background:#171717}
+#project-cover{background:#eee}
+.stage-tag,.stage-tag[data-stage]{padding:0;margin-left:8px;border:none;font-size:12px;color:inherit}
+.stage-tag::before{content:"";display:inline-block;width:6px;height:6px;margin:0 6px 2px 0;border-radius:50%;background:#777}
+.stage-tag[data-stage=built]::before{background:#8bbef5}
+.stage-tag[data-stage=building]::before{background:none;box-shadow:0 0 0 1px #8bbef5}
+#project-map{background:#101010}
+.coverage-legend,.atlas-credit,.map-controls{background:#090909eb;color:#ccc;border-color:#393939}
+.coverage-legend{border:0;padding:8px 12px}
+.coverage-legend span{background:#293644;border-color:#53687e}
+.map-controls button{border-color:#393939}
+.map-controls button:hover{background:#292929}
+.atlas-cluster{background:#ffffff42;color:#141414}
+.atlas-cluster span{background:#fff;font-weight:600}
+.atlas-popup .leaflet-popup-content-wrapper,.atlas-popup .leaflet-popup-tip{background:#090909}
+.atlas-popup span{color:#bbb}
+.atlas-grid{padding-block:32px 64px}
+.atlas-grid .case-list{gap:40px 24px}
+.atlas-grid .case-link{border:0;padding:0}
+.atlas-grid .case-link strong{font-size:20px;letter-spacing:0}
+.project-editorial{padding-block:64px}
+.editorial-head h2,.title-row h1,.case-story h2{letter-spacing:-.02em;font-weight:400}
+.model-layout .scenario-options input:checked+span{background:transparent;box-shadow:inset 2px 0 #245c95;color:#245c95}
+
+/* Project photography and facts */
+.title-row{padding-block:32px}
+.wide-photo[hidden]+.title-row,.wide-photo:empty+.title-row{position:static;transform:none;padding-block:64px}
+.case-story p{line-height:1.85;color:#ccc}
+#case-gallery figure{margin-top:32px}
+@media(max-width:1150px){:root{--gutter:24px}}
+@media(max-height:720px){.atlas-preview{position:static}}
+@media(max-width:900px){
+  .atlas-actions,.atlas-actions .selects{gap:16px}
+  .header nav,.case-bar nav{gap:16px}
+}
+@media(max-width:780px){
+  :root{--gutter:16px}
+  .site-bar .header,.case-bar .wrap{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px}
+  .brand,.site-bar .brand{font-size:17px}
+  .brand img{width:26px;height:26px}
+  .header nav,.case-bar nav{font-size:13px;gap:12px}
+  .atlas-bar{display:grid;grid-template-columns:1fr auto;gap:8px;padding-block:16px 8px}
+  .atlas-heading h1{font-size:24px}
+  .coverage-totals p{font-size:12px}
+  .atlas-actions{display:contents}
+  .atlas-actions .selects{grid-area:2/1/3/-1;display:flex;justify-content:space-between;gap:8px}
+  .atlas-actions select{min-width:72px;font-size:13px}
+  .view-controls{gap:12px}
+  .atlas{height:auto;grid-template-columns:1fr}
+  .atlas-rail{max-height:65svh;overscroll-behavior:auto}
+  .atlas-preview h2{margin:0;font-size:16px}
+  .atlas-preview .preview-link{margin:0}
+  .atlas-preview:has(.atlas-feature-image:empty){display:block}
+  .atlas-grid .case-list{gap:24px 16px}
+  .model-layout .scenario-options input:checked+span{box-shadow:inset 0 -2px #245c95}
+  .title-row{padding-block:24px}
+}
+@media(max-width:560px){
+  .brand small{display:none}
+  .atlas-grid .case-list{grid-template-columns:1fr}
+  .view-controls button::before{display:none}
+}

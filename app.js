@@ -65,8 +65,14 @@ function filterProjects() {
 
 function renderGallery() {
   const gallery = get('case-list');
-  gallery.replaceChildren(...filterProjects().map(makeCaseButton));
-  get('result-count').textContent = filterProjects().length + ' 条场站记录';
+  const results = filterProjects();
+  gallery.replaceChildren(...results.map(makeCaseButton));
+  get('result-count').textContent = results.length + ' 个场站';
+  get('coverage-summary').textContent =
+    new Set(results.map(project => project.provinceCode)).size + ' 个省级区域 · ' +
+    new Set(results.map(project => project.cityCode)).size + ' 座城市';
+  get('project').hidden = !results.length;
+  if (results.length && !results.includes(current)) choose(results[0]);
   gallery.dispatchEvent(new Event('galleryrender'));
 }
 
@@ -115,9 +121,6 @@ function setPhoto(target, project, photo = project.photos?.[0]) {
 }
 
 refreshCities();
-get('coverage-summary').textContent =
-  new Set(projects.map(project => project.provinceCode)).size + ' 个省级区域 / ' +
-  new Set(projects.map(project => project.cityCode)).size + ' 个城市';
 renderGallery();
 if (current) choose(current);
 else get('project').hidden = true;
