@@ -18,7 +18,7 @@ function loadPublishedCase(projectId, { refresh = false } = {}) {
       signal: AbortSignal.timeout?.(3500),
     }).then(async response => {
       if (!response.ok) return null;
-      const {photos, details, videos} = await response.json();
+      const {photos, details, videos, facts} = await response.json();
       if (!Array.isArray(photos) || photos.length > 12 || !photos.every(photo => photo &&
         typeof photo.file === 'string' && /^[a-z0-9-]+\.(jpe?g|png|webp)$/.test(photo.file) &&
         typeof photo.caption === 'string' && photo.caption.length <= 100)) return null;
@@ -33,6 +33,8 @@ function loadPublishedCase(projectId, { refresh = false } = {}) {
           alt: photo.caption,
         })),
         details: text,
+        facts: Array.isArray(facts) ? facts.filter(pair => Array.isArray(pair) && pair.length === 2 &&
+          pair.every(v => typeof v === 'string' && v.length <= 1800)).slice(0,50) : [],
         video: first && typeof first.file === 'string' && /^[a-z0-9-]+\.mp4$/.test(first.file)
           ? { url: new URL(first.file, url).href, caption: typeof first.caption === 'string' ? first.caption : '' }
           : null,
@@ -114,3 +116,24 @@ async function startShowcase() {
 }
 
 startShowcase().catch(error => console.error(error));
+
+function showPublishedFacts(project) {
+  if (!project?.facts?.length) return;
+  const section = document.createElement('section');
+  section.className = 'chapter';
+  const heading = document.createElement('h2');
+  heading.textContent = '项目档案';
+  const list = document.createElement('dl');
+  list.className = 'project-facts';
+  for (const [name,value] of project.facts) {
+    const row = document.createElement('div');
+    const label = document.createElement('dt');
+    const content = document.createElement('dd');
+    label.textContent = name;
+    content.textContent = value;
+    row.append(label,content);
+    list.append(row);
+  }
+  section.append(heading,list);
+  document.getElementById('operations').before(section);
+}

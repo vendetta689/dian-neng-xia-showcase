@@ -4,6 +4,17 @@ let selectedPhoto = 0;
 if (document.documentElement.dataset.catalogSource === 'nas') {
   if (!isHangzhouPublished) location.replace('project.html?id=hangzhou');
   loadPublishedCase('hangzhou').then(project => {
+    showPublishedFacts(project);
+    const info = project?.details;
+    if (info?.name) {
+      document.querySelector('#case-title').textContent = info.name;
+      document.title = info.name + '｜电能侠';
+    }
+    if (info?.address) document.querySelector('.key-facts dd').textContent = info.address;
+    const descriptions = document.querySelectorAll('#operations .project-facts dd');
+    ['land','partners','uses'].forEach((key,i) => {
+      if (info?.[key] && descriptions[i]) descriptions[i].textContent = info[key];
+    });
     if (project?.video) mountCaseVideo(document.querySelector('#main-photo'), project.video,
       jiuhePhotos[0], '九和路电动出行服务区');
   });

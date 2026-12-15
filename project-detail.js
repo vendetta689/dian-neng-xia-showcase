@@ -28,6 +28,7 @@ async function showCase() {
   }
   const published = document.documentElement.dataset.catalogSource === 'nas'
     ? await loadPublishedCase(project.id) : null;
+  showPublishedFacts(published);
   const details = published?.details ?? {};
   const name = details.name || project.name;
   document.title = name + '｜电能侠';
