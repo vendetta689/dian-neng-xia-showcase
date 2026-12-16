@@ -52,7 +52,7 @@ function choose(project) {
 function refreshCities() {
   const local = projects.filter(project => provinceSelect.value === 'all' || project.province === provinceSelect.value);
   const cities = new Map(local.map(project => [project.cityCode, project.city]));
-  citySelect.replaceChildren(new Option('全部城市', 'all'), ...Array.from(cities, ([code, name]) => new Option(name, code)));
+  citySelect.replaceChildren(new Option('全部市区', 'all'), ...Array.from(cities, ([code, name]) => new Option(name, code)));
 }
 
 function filterProjects() {
@@ -70,7 +70,7 @@ function renderGallery() {
   get('result-count').textContent = results.length + ' 个场站';
   get('coverage-summary').textContent =
     new Set(results.map(project => project.provinceCode)).size + ' 个省级区域 · ' +
-    new Set(results.map(project => project.cityCode)).size + ' 座城市';
+    new Set(results.map(project => project.cityCode)).size + ' 个市区';
   get('project').hidden = !results.length;
   if (results.length && !results.includes(current)) choose(results[0]);
   gallery.dispatchEvent(new Event('galleryrender'));

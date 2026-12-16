@@ -34,7 +34,7 @@ function makeCoverageLayer(geography, cityLevel) {
         color: count ? '#53687e' : feature.properties.name ? '#3a3a3a' : '#555',
         weight: count ? 1.0 : 0.75,
         fillColor: count ? '#6896c6' : '#242424',
-        fillOpacity: !feature.properties.name || districtOfMunicipality ? 0 : count ? (cityLevel ? 0.15 : 0.28) : 1,
+        fillOpacity: !feature.properties.name || (districtOfMunicipality && !count) ? 0 : count ? (cityLevel ? 0.15 : 0.28) : 1,
         dashArray: feature.properties.name ? null : '3 4',
       };
     },

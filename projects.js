@@ -39,6 +39,8 @@ const regionShapes = new Map(
   (typeof mapBoundaries === 'undefined' ? [] : [mapBoundaries.national, ...mapBoundaries.regional]).flatMap(collection =>
     collection.features.map(feature => [Number(feature.properties.adcode), feature.properties.center]))
 );
+// The bundled boundaries predate the creation of Liangjiang.
+regionShapes.set(500157, [106.55,29.61]);
 const projects = stationRows.map(([id, cityCode, name, address, poi, point, report]) => {
   const [province, city, provinceCode] = regionDirectory[cityCode];
   const featured = featuredCases.find(project => project.id === id);
