@@ -64,8 +64,6 @@ nav a[data-active]{color:#fff;text-decoration:underline;text-underline-offset:8p
 .coverage-legend span{background:#293644;border-color:#53687e}
 .map-controls button{border-color:#393939}
 .map-controls button:hover{background:#292929}
-.atlas-cluster{background:#ffffff42;color:#141414}
-.atlas-cluster span{background:#fff;font-weight:600}
 .atlas-popup .leaflet-popup-content-wrapper,.atlas-popup .leaflet-popup-tip{background:#090909}
 .atlas-popup span{color:#bbb}
 .atlas-grid{padding-block:32px 64px}
