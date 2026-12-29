@@ -62,10 +62,10 @@ const districtBoundaries = L.geoJSON(Object.values(mapBoundaries.districts ?? {}
 });
 const cluster = L.markerClusterGroup({
   showCoverageOnHover: false,
-  maxClusterRadius: 46,
+  maxClusterRadius: zoom => zoom >= 5 ? 60 : 46,
   animate: false,
   iconCreateFunction(group) {
-    const size = Math.round(Math.min(44, 10 + 6 * Math.sqrt(group.getChildCount()-1)));
+    const size = Math.round(Math.min(40, 10 + 5.5 * Math.sqrt(group.getChildCount()-1)));
     const icon = L.divIcon({className:'atlas-cluster', iconSize:[size,size]});
     icon.createIcon = function(previous) {
       const dot = L.DivIcon.prototype.createIcon.call(this, previous);
@@ -370,6 +370,7 @@ function resetMap() {
 
 function updateMapControls() {
   const zoom = atlasMap.getZoom();
+  atlasView.classList.toggle('wide-extent', zoom < 4);
   get('zoom-in').disabled = zoom >= atlasMap.getMaxZoom();
   get('zoom-out').disabled = zoom <= atlasMap.getMinZoom();
   if (zoom >= labelZoom) localBoundaries.addTo(atlasMap);
