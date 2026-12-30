@@ -8,13 +8,13 @@
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="MarkerCluster.css">
 <link rel="stylesheet" href="portfolio.css">
-<link rel="stylesheet" href="project-map.css?v=4">
+<link rel="stylesheet" href="project-map.css?v=5">
 <script src="leaflet.js" defer></script>
 <script src="leaflet.markercluster.js" defer></script>
 <script src="map-boundaries.js" defer></script>
 <script src="station-directory.js?v=9" defer></script>
 <script src="jiuhe-photos.js" defer></script>
-<script src="published-data.js?v=9" defer data-entry="projects.js app.js photos.js project-map.js"></script>
+<script src="published-data.js?v=10" defer data-entry="projects.js app.js photos.js project-map.js"></script>
 <link rel="stylesheet" href="showcase.css?v=5">
 </head>
 <body id="top">
@@ -42,11 +42,14 @@
         <div id="project-map" aria-label="动态项目地图，可拖动与缩放"></div>
         <div class="coverage-legend">
           <span></span>有场站记录的区域
-          <b class="scale-key"><i></i>圆点越大，场站越多</b>
-          <b class="site-key"><i></i>场站位置<i></i>城市示意</b>
+          <b class="site-key"><i></i>已投运<i></i>建设中</b>
+        </div>
+        <div id="map-selection" hidden>
+          <a id="map-detail"></a>
+          <button id="clear-location" type="button" aria-label="取消选中并返回上一视图" title="返回上一视图 (Esc)">×</button>
         </div>
         <div class="map-controls" aria-label="地图控制"><button id="map-home" type="button" title="返回全国视图">全国</button><button id="zoom-in" type="button" aria-label="放大地图">+</button><button id="zoom-out" type="button" aria-label="缩小地图">−</button></div>
-        <p class="atlas-credit">高德点位与城市示意 · <a href="https://datav.aliyun.com/portal/school/atlas/area_selector" target="_blank" rel="noopener noreferrer">DataV.GeoAtlas</a></p>
+        <p class="atlas-credit">高德点位 · <a href="https://datav.aliyun.com/portal/school/atlas/area_selector" target="_blank" rel="noopener noreferrer">DataV.GeoAtlas</a></p>
       </div>
     </div>
     <section class="wrap atlas-grid" id="cases" aria-label="项目图集" hidden><div id="case-list" class="case-list"></div></section>

@@ -31,10 +31,10 @@ function makeCoverageLayer(geography, cityLevel) {
       const districtOfMunicipality = cityLevel && cityCounts.has(Math.floor(code / 10000) * 10000);
       return {
         className: count ? 'covered-region' : '',
-        color: count ? '#53687e' : feature.properties.name ? '#3a3a3a' : '#555',
+        color: count ? '#455c70' : feature.properties.name ? '#303439' : '#555',
         weight: count ? 1.0 : 0.75,
-        fillColor: count ? '#6896c6' : '#242424',
-        fillOpacity: !feature.properties.name || (districtOfMunicipality && !count) ? 0 : count ? (cityLevel ? 0.15 : 0.28) : 1,
+        fillColor: count ? '#5b91bc' : '#202326',
+        fillOpacity: !feature.properties.name || (districtOfMunicipality && !count) ? 0 : count ? (cityLevel ? 0.12 : 0.22) : 1,
         dashArray: feature.properties.name ? null : '3 4',
       };
     },
@@ -43,6 +43,19 @@ function makeCoverageLayer(geography, cityLevel) {
       const count = counts.get(code);
       if (!count) return;
       layer.bindTooltip(feature.properties.name, {className: 'coverage-tooltip', sticky: true});
+      layer.on('add', () => {
+        const shape = layer.getElement();
+        if (!shape || shape.hasAttribute('role')) return;
+        shape.setAttribute('role','button');
+        shape.setAttribute('tabindex','0');
+        shape.setAttribute('aria-label','查看'+feature.properties.name+'场站');
+        shape.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            L.DomEvent.stop(e);
+            layer.fire('click');
+          }
+        });
+      });
       layer.on('click', () => {
         const match = projects.find(project => (cityLevel ? project.cityCode : project.provinceCode) === code);
         provinceSelect.value = match.province;
@@ -65,11 +78,14 @@ const cluster = L.markerClusterGroup({
   maxClusterRadius: zoom => zoom >= 5 ? 60 : 46,
   animate: false,
   iconCreateFunction(group) {
-    const size = Math.round(Math.min(40, 10 + 5.5 * Math.sqrt(group.getChildCount()-1)));
+    const size = Math.round(Math.min(40, 14 + 5 * Math.sqrt(group.getChildCount()-1)));
     const icon = L.divIcon({className:'atlas-cluster', iconSize:[size,size]});
     icon.createIcon = function(previous) {
       const dot = L.DivIcon.prototype.createIcon.call(this, previous);
-      dot.setAttribute('aria-label', '放大查看场站');
+      const cities = [...new Set(group.getAllChildMarkers().map(m=>m.options.city))];
+      const hint = cities.slice(0,3).join(' · ') + (cities.length>3 ? ' 等城市' : '');
+      dot.dataset.hint = hint;
+      dot.setAttribute('aria-label', '放大查看'+hint+'场站');
       return dot;
     };
     return icon;
@@ -89,7 +105,64 @@ const callouts = svgNode('svg', {class: 'atlas-callouts leaflet-zoom-hide'});
 atlasMap.getPanes().markerPane.append(callouts);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+// A pointer preview never moves the camera. Selection persists on pointer leave.
+const hintLabel=document.createElement('span');
+hintLabel.id='map-hint';
+hintLabel.hidden=true;
+hintLabel.setAttribute('aria-hidden','true');
+atlasView.querySelector('.atlas-stage').append(hintLabel);
+function showHint(icon) {
+  if (!icon?.dataset.hint || !icon.isConnected) return;
+  const mapRect=get('project-map').getBoundingClientRect();
+  const p=icon.getBoundingClientRect();
+  hintLabel.textContent=icon.dataset.hint;
+  hintLabel.hidden=false;
+  const left=clamp(p.left+p.width/2-mapRect.left-hintLabel.offsetWidth/2,6,mapRect.width-hintLabel.offsetWidth-6);
+  hintLabel.style.left=left+'px';
+  hintLabel.style.top=(p.top-mapRect.top>60?p.top-mapRect.top-hintLabel.offsetHeight-14:p.bottom-mapRect.top+14)+'px';
+}
+for (const type of ['pointerover','focusin']) {
+  get('project-map').addEventListener(type,e=>{
+    if(e.pointerType!=='touch' && e.target.dataset.hint)showHint(e.target);
+  });
+}
+for (const type of ['pointerout','focusout']) {
+  get('project-map').addEventListener(type,e=>{if(e.target.dataset.hint)hintLabel.hidden=true});
+}
+atlasMap.on('movestart',()=>{hintLabel.hidden=true});
+let previewId = null;
+let returnView = null;
+let keyboardStation = null;
+function highlightStation(id) {
+  if (previewId === id) return;
+  previewId = id;
+  hintLabel.hidden=true;
+  callouts.classList.toggle('is-tracing', !!id && !!callouts.querySelector('[data-project="'+id+'"]'));
+  atlasView.querySelectorAll('.is-traced').forEach(node=>node.classList.remove('is-traced'));
+  if (!id) return;
+  for (const node of atlasView.querySelectorAll('[data-project]')) {
+    if (node.dataset.project===id) node.classList.add('is-traced');
+  }
+  const marker=markers.get(id);
+  if (marker && atlasMap.getZoom()<labelZoom) {
+    const icon=selectedLayer.hasLayer(marker)?marker:cluster.getVisibleParent(marker);
+    icon?.getElement()?.classList.add('is-traced');
+    showHint(icon?.getElement());
+  }
+}
+function onTrace(node,project) {
+  node.addEventListener('pointerenter',e=>{
+    if (e.pointerType!=='touch') highlightStation(project.id);
+  });
+  const leave=()=>{if(previewId===project.id)highlightStation(null)};
+  node.addEventListener('pointerleave',leave);
+  node.addEventListener('focus',()=>{if(node.matches(':focus-visible')) highlightStation(project.id)});
+  node.addEventListener('blur',leave);
+}
+
 function drawCallouts() {
+  const focused = callouts.contains(document.activeElement) ? document.activeElement.dataset.project : null;
+  highlightStation(null);
   callouts.replaceChildren();
   if (atlasView.hidden || atlasMap.getZoom() < labelZoom) return;
   const {x:w, y:h} = atlasMap.getSize();
@@ -109,7 +182,7 @@ function drawCallouts() {
   // Keep close and coincident stations ordered in two banks. A shared origin
   // still gets a separate line and a keyboard-accessible label for every site.
   const compact = w < 620;
-  const top = compact ? 52 : 70, bottom = h - (compact ? 70 : 38);
+  const top = compact ? 56 : 76, bottom = h - (compact ? 105 : 84);
   const edge = compact ? 8 : 20;
   const middle = points.reduce((n,p)=>n+p.x,0)/points.length;
   points.sort((a,b)=>a.x-b.x || a.y-b.y);
@@ -120,10 +193,10 @@ function drawCallouts() {
     if (points[0].x > w*.62) split=points.length;
   }
   const capacity = Math.max(split,points.length-split);
-  const step = Math.min(compact ? 27 : 34, (bottom-top)/Math.max(1,capacity-1));
-  const font = Math.max(10,Math.min(compact ? 12 : 14,step-3));
-  const lines = svgNode('g'), titles = svgNode('g');
-  callouts.append(lines, titles);
+  const step = Math.min(compact ? 30 : 40, (bottom-top)/Math.max(1,capacity-1));
+  const font = Math.max(11,Math.min(compact ? 12.5 : 15,step-3));
+  const lines = svgNode('g'), pins = svgNode('g'), titles = svgNode('g');
+  callouts.append(lines, pins, titles);
 
   for (const side of [-1,1]) {
     const left = side < 0;
@@ -146,10 +219,10 @@ function drawCallouts() {
     }
     // Route to a common bank of endpoints. Swapping any pair of crossing
     // straight segments shortens their total length, including for skewed groups.
-    const gutter=compact ? 14 : 26;
+    const gutter=compact ? 16 : 36;
     const reserve=!left && !compact && slots.at(-1)>h-185 ? 54 : 0;
     let stepForHit=step;
-    const measure=svgNode('text',{'font-size':font});
+    const measure=svgNode('text',{'font-size':font,'letter-spacing':'.025em'});
     titles.append(measure);
     const longest=Math.max(...bank.map(p=>{
       measure.textContent=p.project.name;
@@ -158,7 +231,7 @@ function drawCallouts() {
     measure.remove();
     const limit = Math.min(w*.42-edge-reserve,compact?146:300,Math.ceil(longest));
     const outer=left?Math.min(...bank.map(p=>p.x)):Math.max(...bank.map(p=>p.x));
-    const reach=compact?32:Math.min(155,68+bank.length*6);
+    const reach=compact?30:Math.min(145,86+bank.length*6);
     const rail=left ? clamp(outer-reach,edge+limit,w/2-10)
                     : clamp(outer+reach,w/2+10,w-edge-reserve-limit);
     const elbow=rail-side*gutter;
@@ -167,7 +240,7 @@ function drawCallouts() {
     const blocked=points.filter(p=>(p.x-rail)*side>=-10 && (p.x-rail)*side<=limit+10);
     if (blocked.length) {
       const free=(y,direction)=>{
-        while (blocked.some(p=>Math.abs(p.y-y)<font+2)) y+=direction;
+        while (blocked.some(p=>Math.abs(p.y-y)<font+9)) y+=direction;
         return y;
       };
       for(let gap=step;gap>=font+2;gap--){
@@ -206,7 +279,7 @@ function drawCallouts() {
       const row=slots[index];
       const selected = project.id === activeProject?.id;
       const group = svgNode('g', {
-        class:'station-callout'+(selected?' is-current':''), tabindex:0, role:'button',
+        class:'station-callout'+(selected?' is-current':''), 'data-stage':project.stage, tabindex:0, role:'button',
         'aria-label':'定位'+project.name+(project.precise?'':'（城市示意）'),
         'aria-pressed':selected, 'data-project':project.id,
       });
@@ -223,32 +296,37 @@ function drawCallouts() {
       label.setAttribute('x',rail);
       const box = svgNode('rect',{x:left?rail-width-5:rail-5,y:row-stepForHit/2,width:width+10,height:stepForHit});
       group.prepend(box);
-      const tip=rail-side*7;
-      const leader=svgNode('g',{class:'station-leader'+(selected?' is-current':'')});
-      leader.append(svgNode('polyline',{points:x+','+y+' '+elbow+','+row+' '+tip+','+row}),
-        svgNode('circle',{cx:x,cy:y,r:selected?5:3.5,class:project.precise?'precise':'indicative'}));
+      const tip=rail-side*9;
+      const attrs={'data-project':project.id,'data-stage':project.stage};
+      const state=selected?' is-current':'';
+      const leader=svgNode('g',{...attrs,class:'station-leader'+state});
+      const route=x+','+y+' '+elbow+','+row+' '+tip+','+row;
+      leader.append(svgNode('polyline',{points:route}),svgNode('path',{d:'M'+x+' '+y+'L'+elbow+' '+row+'H'+tip}));
       lines.append(leader);
-      const highlight=on=>{
-        leader.classList.toggle('highlight',on);
-        group.classList.toggle('highlight',on);
-        if(on && leader !== lines.lastChild) lines.append(leader);
-      };
-      for (const node of [group,leader]) {
-        node.addEventListener('mouseenter',()=>highlight(true));
-        node.addEventListener('mouseleave',()=>highlight(false));
-        L.DomEvent.disableClickPropagation(node);
-        node.addEventListener('click',()=>selectAtlasProject(project,true));
+      const pin=svgNode('g',{...attrs,class:'station-symbol'+state, transform:'translate('+x+' '+y+')'});
+      const nearest=Math.min(...points.filter(q=>q!==p).map(q=>Math.hypot(x-q.x,y-q.y)));
+      pin.classList.toggle('crowded',nearest<15);
+      for (const [cls,r] of [['hit',clamp(nearest/2,3,14)],['halo',10],['orbit',7],['core',3.5]]) {
+        pin.append(svgNode('circle',{class:cls,r}));
       }
-      group.addEventListener('focus',()=>highlight(true));
-      group.addEventListener('blur',()=>highlight(false));
+      pins.append(pin);
+      for (const node of [group,leader,pin]) {
+        onTrace(node,project);
+        L.DomEvent.disableClickPropagation(node);
+        node.addEventListener('click',()=>selectAtlasProject(project,false));
+      }
       group.addEventListener('keydown',e=>{
         if(e.key==='Enter'||e.key===' '){
           L.DomEvent.stop(e);
-          selectAtlasProject(project,true);
+          keyboardStation = project.id;
+          selectAtlasProject(project,false);
         }
       });
     }
   }
+  const target = keyboardStation || focused;
+  if (target) callouts.querySelector('.station-callout[data-project="'+target+'"]')?.focus({preventScroll:true});
+  keyboardStation=null;
 }
 
 function syncMarkerMode(){
@@ -265,8 +343,8 @@ function syncMarkerMode(){
 let activeProject = null;
 let pendingFilteredView = false;
 
-function markerIcon(selected) {
-  return L.divIcon({className: selected ? 'atlas-pin is-current' : 'atlas-pin', iconSize: [32, 32]});
+function markerIcon(selected,stage) {
+  return L.divIcon({className:'atlas-pin '+stage+(selected?' is-current':''), iconSize: [26,26]});
 }
 
 function mountMarkers() {
@@ -277,14 +355,20 @@ function mountMarkers() {
     const [longitude, latitude] = project.map;
     const selected = activeProject?.id === project.id;
     const marker = L.marker([latitude, longitude], {
-      icon: markerIcon(selected),
-      title: project.name,
+      icon: markerIcon(selected,project.stage),
+      city: project.city,
       alt: '定位' + project.name,
       keyboard: true,
       zIndexOffset: selected ? 500 : 0,
     });
     marker.on('click', () => selectAtlasProject(project, true));
-    marker.on('add', () => marker.getElement()?.setAttribute('aria-label', '定位' + project.name));
+    marker.on('add', () => {
+      const icon=marker.getElement();
+      icon.dataset.hint=project.name;
+      icon.dataset.project=project.id;
+      icon.setAttribute('aria-label','定位'+project.name);
+      onTrace(icon,project);
+    });
     markers.set(project.id, marker);
     (selected ? selectedLayer : cluster).addLayer(marker);
   }
@@ -292,15 +376,30 @@ function mountMarkers() {
 }
 
 function selectAtlasProject(project, moveCamera) {
+  if (!activeProject) returnView={center:atlasMap.getCenter(),zoom:atlasMap.getZoom()};
   activeProject = project;
   choose(project);
+  const detail=get('map-detail');
+  get('map-selection').dataset.stage=project.stage;
+  detail.textContent=project.name;
+  detail.href=project.detailUrl;
+  get('map-selection').hidden=false;
   mountMarkers();
   renderRail();
   if (get('atlas-preview').offsetParent && getComputedStyle(get('atlas-preview')).position === 'static') {
     get('atlas-list').parentElement.scrollTop = 0;
   }
   const marker = markers.get(project.id);
-  if (!moveCamera || !marker) return;
+  if (!moveCamera || !marker) {
+    const row=get('atlas-list').querySelector('[aria-pressed=true]');
+    const rail=get('atlas-list').parentElement;
+    if (row && getComputedStyle(get('atlas-preview')).position==='sticky') {
+      const y=row.getBoundingClientRect().top-get('atlas-preview').getBoundingClientRect().bottom;
+      if(y<0 || y>rail.clientHeight-get('atlas-preview').offsetHeight-row.offsetHeight)
+        rail.scrollBy({top:y,behavior:motionAllowed?'smooth':'instant'});
+    }
+    return;
+  }
   atlasMap.stop();
   atlasMap.closePopup();
   const target = marker.getLatLng();
@@ -316,6 +415,7 @@ function renderRail() {
     button.type = 'button';
     button.className = 'atlas-row';
     button.dataset.project = project.id;
+    onTrace(button,project);
     button.setAttribute('aria-pressed', String(activeProject?.id === project.id));
     const thumbnail = document.createElement('span');
     thumbnail.className = 'atlas-thumb';
@@ -362,6 +462,26 @@ function renderRail() {
   observeProjectCovers(preview);
 }
 
+function clearSelection(restore) {
+  activeProject=null;
+  get('map-selection').hidden=true;
+  highlightStation(null);
+  if (restore) {
+    const first=filterProjects()[0];
+    if (first) choose(first);
+    mountMarkers();
+    renderRail();
+    if(returnView)atlasMap.setView(returnView.center,returnView.zoom,{animate:false});
+  }
+  returnView=null;
+}
+get('clear-location').addEventListener('click',()=>clearSelection(true));
+atlasView.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && activeProject) {
+    clearSelection(true);
+    get('project-map').focus({preventScroll:true});
+  }
+});
 function resetMap() {
   atlasMap.stop();
   atlasMap.closePopup();
@@ -401,7 +521,8 @@ function fitFilteredProjects(results) {
       const [longitude, latitude] = project.map;
       return [latitude, longitude];
     }));
-    const padX=Math.min(245,atlasMap.getSize().x*.23);
+    const width=atlasMap.getSize().x;
+    const padX=width<620 ? width*.32 : Math.min(245,width*.26);
     atlasMap.fitBounds(view, {padding: [padX, 65], maxZoom: citySelect.value==='all'?8:10, animate: false});
   } else resetMap();
 }
@@ -410,7 +531,7 @@ get('map-home').addEventListener('click', () => {
   provinceSelect.value = 'all';
   stageSelect.value = 'all';
   refreshCities();
-  activeProject = null;
+  clearSelection(false);
   if (projects.length) choose(projects[0]);
   renderGallery();
 });
@@ -439,13 +560,16 @@ atlasMap.on('moveend', () => {
   callouts.style.visibility='';
 });
 atlasMap.on('resize', () => {
-  if (!atlasView.hidden && !activeProject && filterProjects().length === projects.length) resetMap();
+  if (!atlasView.hidden && !activeProject) {
+    fitFilteredProjects(filterProjects());
+  }
 });
 get('case-list').addEventListener('galleryrender', () => {
   const results = filterProjects();
 
-  if (activeProject && !results.includes(activeProject)) {
-    activeProject = null;
+  if (activeProject) {
+    if (results.length) choose(results[0]);
+    clearSelection(false);
     atlasMap.closePopup();
   }
   mountMarkers();
