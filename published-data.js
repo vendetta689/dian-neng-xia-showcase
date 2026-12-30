@@ -3,8 +3,8 @@ const publishedDataBase = 'https://media.dnxpower.xyz:8443/';
 const showcaseEntries = document.currentScript.dataset.entry.split(' ');
 const releaseQuery = new URL(document.currentScript.src).search;
 const publishedGalleries = new Map();
-const stageLabels = { built: '已建成', building: '建设中', unknown: '待确认' };
-let publishedStages = {};
+const stageLabels = { built: '已投运', building: '建设中', unknown: '待确认' };
+let publishedStages = typeof snapshotStages === 'undefined' ? {} : snapshotStages;
 let isHangzhouPublished = true;
 
 function loadPublishedCase(projectId, { refresh = false } = {}) {

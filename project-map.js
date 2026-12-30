@@ -351,7 +351,7 @@ function renderRail() {
   const title = document.createElement('h2');
   title.textContent = project.name;
   const place = document.createElement('p');
-  place.textContent = project.city + ' · ' + project.address;
+  place.textContent = project.address.includes(project.city) ? project.address : project.city + ' · ' + project.address;
   const state = document.createElement('p');
   state.append(makeStageTag(project), project.precise ? '' : ' · 城市级示意');
   const link = document.createElement('a');

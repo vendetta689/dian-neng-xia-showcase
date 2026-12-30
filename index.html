@@ -12,9 +12,9 @@
 <script src="leaflet.js" defer></script>
 <script src="leaflet.markercluster.js" defer></script>
 <script src="map-boundaries.js" defer></script>
-<script src="station-directory.js" defer></script>
+<script src="station-directory.js?v=9" defer></script>
 <script src="jiuhe-photos.js" defer></script>
-<script src="published-data.js?v=8" defer data-entry="projects.js app.js photos.js project-map.js"></script>
+<script src="published-data.js?v=9" defer data-entry="projects.js app.js photos.js project-map.js"></script>
 <link rel="stylesheet" href="showcase.css?v=5">
 </head>
 <body id="top">
@@ -27,9 +27,9 @@
 <main>
   <section id="layout" class="map-experience" aria-labelledby="layout-title">
     <div class="atlas-bar">
-      <div class="atlas-heading"><h1 id="layout-title">场站布局</h1><div class="coverage-totals"><p id="result-count" aria-live="polite"></p><p id="coverage-summary"></p></div></div>
+      <div class="atlas-heading"><h1 id="layout-title">自营光充站</h1><div class="coverage-totals"><p id="result-count" aria-live="polite"></p><p id="coverage-summary"></p></div></div>
       <div class="atlas-actions">
-        <div class="selects"><label><span class="sr-only">省级区域</span><select id="province"></select></label><label><span class="sr-only">城市</span><select id="city"></select></label><label><span class="sr-only">建设状态</span><select id="stage-filter"><option value="all">全部状态</option><option value="built">已建成</option><option value="building">建设中</option><option value="unknown">待确认</option></select></label></div>
+        <div class="selects"><label><span class="sr-only">省级区域</span><select id="province"></select></label><label><span class="sr-only">城市</span><select id="city"></select></label><label><span class="sr-only">建设状态</span><select id="stage-filter"><option value="all">全部状态</option><option value="built">已投运</option><option value="building">建设中</option><option value="unknown">待确认</option></select></label></div>
         <div role="group" class="view-controls" aria-label="浏览方式"><button type="button" id="map-mode" aria-controls="atlas" aria-pressed="true">地图</button><button type="button" id="grid-mode" aria-controls="cases" aria-pressed="false">图集</button></div>
       </div>
     </div>

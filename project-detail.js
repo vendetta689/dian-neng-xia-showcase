@@ -37,7 +37,8 @@ async function showCase() {
   find('case-intro').textContent = details.intro ?? project.intro;
   appendFact('case-facts', '地址', details.address ?? project.address);
   appendFact('case-facts', '建设状态', stageLabels[project.stage]);
-  appendFact('case-facts', '项目状态', details.status ?? project.status);
+  const status = details.status ?? project.status;
+  if (status !== stageLabels[project.stage]) appendFact('case-facts', '项目状态', status);
   const metrics = details.metrics === undefined ? project.metrics
     : details.metrics.split('\n').map(line => {
       const [label, value] = line.split('｜');

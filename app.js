@@ -2,6 +2,7 @@ const get = (id) => document.getElementById(id);
 const provinceSelect = get('province');
 const citySelect = get('city');
 const stageSelect = get('stage-filter');
+if (!projects.some(project => project.stage === 'unknown')) stageSelect.querySelector('[value=unknown]')?.remove();
 let current = projects[0];
 provinceSelect.add(new Option('全部省份', 'all'));
 for (const name of new Set(projects.map(project => project.province))) provinceSelect.add(new Option(name, name));
@@ -14,9 +15,9 @@ stageSelect.addEventListener('change', renderGallery);
 
 function choose(project) {
   current = project;
-  get('project-location').textContent = project.city + ' · ' + project.address;
+  get('project-location').textContent = project.address.includes(project.city) ? project.address : project.city + ' · ' + project.address;
   get('project-name').textContent = project.name;
-  get('project-status').replaceChildren(makeStageTag(project), ' · ' + project.status +
+  get('project-status').replaceChildren(makeStageTag(project), (project.status === stageLabels[project.stage] ? '' : ' · ' + project.status) +
     ' · ' + (project.precise ? '站点坐标' : '城市级示意'));
   get('project-intro').textContent = project.intro;
   get('project-land').textContent = project.land;
@@ -42,7 +43,7 @@ function choose(project) {
   source.href = project.source || '#project';
   source.hidden = !project.source || project.source === project.mapSource;
   const locationLink = get('project-location-link');
-  locationLink.hidden = project.id.endsWith('-pending');
+  locationLink.hidden = !project.precise && project.id.endsWith('-pending');
   locationLink.href = project.mapSource || 'https://uri.amap.com/search?' + new URLSearchParams({
     keyword: project.name, city: project.city, callnative: '0',
   });
